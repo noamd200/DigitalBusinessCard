@@ -23,6 +23,18 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.database.DatabaseReference;
 
+import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+
 public class MainActivity extends AppCompatActivity {
 
     EditText etFullName;
@@ -36,6 +48,9 @@ public class MainActivity extends AppCompatActivity {
     Toolbar toolbar;
 
     private String editKey = null;
+
+    public  static final String CHANNEL_ID   = "cards_channel";
+    private static final int    PERM_REQUEST = 1001;
 
 
     @SuppressLint("SetTextI18n")
@@ -82,6 +97,10 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }
+
+        // NOTIFICATIONS
+        createNotificationChannel();
+        askNotificationPermission();
 
     }
 
@@ -148,6 +167,7 @@ public class MainActivity extends AppCompatActivity {
             newCardRef.setValue(card)   // Write the new card object to the newly created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card saved successfully", Toast.LENGTH_SHORT).show();
+                        notifyCardSaved(card);
                         clearForm();
                         openCard(card);
                     })
@@ -160,6 +180,7 @@ public class MainActivity extends AppCompatActivity {
             ref.child(editKey).setValue(card)   // Write the updated card object to the existing created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card updated", Toast.LENGTH_SHORT).show();
+                        notifyCardSaved(card);
                         openCard(card); // Open ThirdActivity with the new values
                         finish();       // Close edit mode so Back goes to the list
                     })
@@ -186,5 +207,68 @@ public class MainActivity extends AppCompatActivity {
         etPhone.setText("");
         etWebsite.setText("");
         etFullName.requestFocus();
+    }
+
+
+    // NOTIFICATIONS ------------------
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {   // Older versions don't require a channel for notifications
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "New Cards", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(channel);
+        }
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Older devices don't need to ask permission.
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, PERM_REQUEST);
+            }
+        }
+    }
+
+    private void notifyCardSaved(Card c) {
+
+        // Generate a unique ID for this card (falls back to current time if key is null)
+        int uniqueId = (c.getKey() != null) ? c.getKey().hashCode() : (int) System.currentTimeMillis();
+
+        // Create intent that opens ThirdActivity when the notification is clicked
+        Intent intent = new Intent(this, ThirdActivity.class);
+
+        intent.putExtra("KEY", c.getKey());
+        intent.putExtra("NAME", c.getName());
+        intent.putExtra("PROF", c.getJob());
+        intent.putExtra("PHONE", c.getPhone());
+        intent.putExtra("WEBSITE", c.getSite());
+
+        // The card screen opens on its own, clearing old screens beneath it
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        // Pass uniqueId as the requestCode so each notification keeps its own card data
+        PendingIntent pi = PendingIntent.getActivity(
+                this,
+                uniqueId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        NotificationCompat.Builder builder =
+                new NotificationCompat.Builder(this, CHANNEL_ID)
+                        .setSmallIcon(android.R.drawable.ic_dialog_info)
+                        .setContentTitle("Card saved successfully")
+                        .setContentText(c.getName() + "'s card")
+                        .setContentIntent(pi)
+                        .setAutoCancel(true);
+
+        // If permission is missing, notify the user with a Toast and stop
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Missing permission to send notifications", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // Pass uniqueId here so Android displays a separate notification instead of replacing the old one
+        NotificationManagerCompat.from(this).notify(uniqueId, builder.build());
     }
 }
