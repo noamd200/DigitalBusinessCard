@@ -13,6 +13,7 @@
         android:background="#6200EE"
         app:title="Business Card"
         app:titleTextColor="#FFFFFF"
+        app:popupTheme="@style/ThemeOverlay.Material3.Light"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <LinearLayout

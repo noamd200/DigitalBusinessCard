@@ -6,4 +6,10 @@
     </style>
 
     <style name="Theme.DigitalCard" parent="Base.Theme.DigitalCard" />
+    <style name="Theme.DigitalBusinessCardNEW"
+        parent="Theme.Material3.DayNight.NoActionBar"><!-- Main theme attributes -->
+        <item name="colorPrimary">@color/black
+        </item><!-- This controls the theme of the overflow menu -->
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.AppCompat.Light</item>
+    </style>
 </resources>

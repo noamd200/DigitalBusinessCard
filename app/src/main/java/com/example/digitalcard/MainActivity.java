@@ -38,14 +38,12 @@ public class MainActivity extends AppCompatActivity {
     private String editKey = null;
 
 
-
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-
 
         toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -63,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
         btnAbout.setOnClickListener(v -> showAboutScreen());
 
         editKey = getIntent().getStringExtra("KEY");
-        if (editKey != null) {
+        if (editKey != null) {  // DETECT EDIT MODE
             Intent intent = getIntent();
             if (intent != null) {
                 String name = intent.getStringExtra("NAME");
@@ -87,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    // TOOLBAR SETUP -----------------------------
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.main_menu, menu);
@@ -109,6 +108,8 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    // BTN FUNCS -----------------------------------
+
     public void fillSample() {
         etFullName.setText("Noam Druskin");
         etJobTitle.setText("Android Developer");
@@ -121,31 +122,6 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    public boolean errorCheck() {
-        boolean isValid = true;
-
-        if (etFullName.getText().toString().trim().isEmpty()) {
-            etFullName.setError("Full name is required");
-            isValid = false;
-        }
-
-        if (etJobTitle.getText().toString().trim().isEmpty()) {
-            etJobTitle.setError("Job title is required");
-            isValid = false;
-        }
-
-        if (etPhone.getText().toString().trim().isEmpty()) {
-            etPhone.setError("Phone number is required");
-            isValid = false;
-        }
-
-        if (etWebsite.getText().toString().trim().isEmpty()) {
-            etWebsite.setError("Website is required");
-            isValid = false;
-        }
-
-        return isValid;
-    }
 
     private void saveCard() {
         String name  = etFullName.getText().toString().trim();
@@ -154,34 +130,34 @@ public class MainActivity extends AppCompatActivity {
         String site  = etWebsite.getText().toString().trim();
 
         if (name.isEmpty()) {
-            Toast.makeText(this, "חובה למלא שם", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Name cannot be empty!", Toast.LENGTH_SHORT).show();
             return;
         }
         if (!FirebaseConfig.isConfigured()) {
-            Toast.makeText(this, "חסרים ערכים ב-FirebaseConfig.java", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Missing values in FirebaseConfig.java", Toast.LENGTH_LONG).show();
             return;
         }
 
         final Card card = new Card(name, job, phone, site);
         DatabaseReference ref = CardsDb.cards(this);
 
-        if (editKey == null) {
-            DatabaseReference newCardRef = ref.push();
-            card.setKey(newCardRef.getKey()); // only if Card has setKey(String)
+        if (editKey == null) {  // SAVE NEW CARD
+            DatabaseReference newCardRef = ref.push();  // Creates a new node in the database under "cards"
+            card.setKey(newCardRef.getKey());   // Set the key of the new card
 
-            newCardRef.setValue(card)
+            newCardRef.setValue(card)   // Write the new card object to the newly created node
                     .addOnSuccessListener(unused -> {
-                        Toast.makeText(MainActivity.this, "הכרטיס נשמר בהצלחה", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, "Card saved successfully", Toast.LENGTH_SHORT).show();
                         clearForm();
                         openCard(card);
                     })
                     .addOnFailureListener(e ->
-                            Toast.makeText(MainActivity.this, "שגיאה בשמירה: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                            Toast.makeText(MainActivity.this, "Save failed: " + e.getMessage(), Toast.LENGTH_LONG).show()
                     );
 
-        } else {
-            card.setKey(editKey);
-            ref.child(editKey).setValue(card)
+        } else {    // SAVE EDITS TO CARD
+            card.setKey(editKey);   // Assign the existing edit key to the updated card
+            ref.child(editKey).setValue(card)   // Write the updated card object to the existing created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card updated", Toast.LENGTH_SHORT).show();
                         openCard(card); // Open ThirdActivity with the new values
@@ -203,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    // מרוקן את ארבעת השדות, כדי שאפשר יהיה להקליד מיד כרטיס חדש
+
     private void clearForm() {
         etFullName.setText("");
         etJobTitle.setText("");

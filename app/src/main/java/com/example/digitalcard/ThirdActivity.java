@@ -51,11 +51,11 @@ public class ThirdActivity extends AppCompatActivity {
 
         Intent intent = getIntent();
         if (intent != null) {
-            key = intent.getStringExtra("KEY");       // <-- Added this!
-            name = intent.getStringExtra("NAME");     // <-- Removed 'String' so it saves to class field
-            job = intent.getStringExtra("PROF");      // <-- Saved to 'job'
-            phone = intent.getStringExtra("PHONE");   // <-- Removed 'String'
-            site = intent.getStringExtra("WEBSITE");  // <-- Saved to 'site'
+            key = intent.getStringExtra("KEY");
+            name = intent.getStringExtra("NAME");
+            job = intent.getStringExtra("PROF");
+            phone = intent.getStringExtra("PHONE");
+            site = intent.getStringExtra("WEBSITE");
 
             tvCardName.setText(name);
             tvCardTitle.setText(job);
@@ -69,6 +69,8 @@ public class ThirdActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
     }
 
+
+    // TOOLBAR SETUP -----------------------------
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -108,9 +110,11 @@ public class ThirdActivity extends AppCompatActivity {
     }
 
 
+    // BTN FUNCS ---------------
+
     private void EditCard(){
         Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("KEY", key);
+        intent.putExtra("KEY", key);    // ADD KEY TO THE INTENT TO EDIT
         intent.putExtra("NAME", name);
         intent.putExtra("PROF", job);
         intent.putExtra("PHONE", phone);

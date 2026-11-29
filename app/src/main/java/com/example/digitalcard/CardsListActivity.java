@@ -32,15 +32,14 @@ public class CardsListActivity extends AppCompatActivity {
     private ListView lvCards;
     private TextView tvCount;
 
-    private ArrayList<Card> cards = new ArrayList<>();   // הכרטיסים בזיכרון
-    private ArrayAdapter<Card> adapter;                  // מחבר בין הרשימה ל-ListView
+    private ArrayList<Card> cards = new ArrayList<>();
+    private ArrayAdapter<Card> adapter;
 
-    private DatabaseReference ref;                       // הצומת cards
+    private DatabaseReference ref;
     private ValueEventListener listener;
 
     Toolbar toolbar;
 
-    // שומרים אותו כדי להסיר בסוף
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,19 +53,18 @@ public class CardsListActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // ➕ כרטיס חדש: סוגרים את הרשימה וחוזרים לטופס (הוא מתחת לרשימה, והוא כבר ריק)
         Button btnAdd = findViewById(R.id.btnAdd);
         btnAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish();
+                finish();   // Return to MainActivity to add a new card
             }
         });
 
+        // OPEN SPECIFIC CARD ON CLICK
         lvCards.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-
                 Card c = cards.get(position);
 
                 Intent intent = new Intent(CardsListActivity.this, ThirdActivity.class);
@@ -88,26 +86,20 @@ public class CardsListActivity extends AppCompatActivity {
         }
         ref = CardsDb.cards(this);
 
-        // ===== קריאה (Read) =====
+
+        // READ CARDS FROM FIREBASE IN REAL-TIME
         listener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                // TODO 4: רוקנו את הרשימה cards (למה? ראו את הרמזים)
-                cards.clear();
+                cards.clear();  // Clear all cards before updating the list
 
-                // TODO 5: עברו בלולאה על כל הילדים של snapshot. לכל ילד:
-                //         הפכו אותו לעצם Card, שמרו בעצם את המפתח של הילד,
-                //         והוסיפו את העצם לרשימה cards
-                for (DataSnapshot child : snapshot.getChildren()) {
-                    Card card = child.getValue(Card.class);
+                for (DataSnapshot child : snapshot.getChildren()) { // Loop through a snapshot of all existing cards
+                    Card card = child.getValue(Card.class); // Convert from JSON to Card object
                     if (card != null) {
-                        card.setKey(child.getKey());
-                        cards.add(card);
+                        card.setKey(child.getKey());    // Set the key
+                        cards.add(card);    // Add card to list
                     }
                 }
-
-                // TODO 6: אמרו למתאם שהנתונים השתנו,
-                //         וכתבו ב-tvCount כמה כרטיסים יש
                 adapter.notifyDataSetChanged();
                 tvCount.setText("Total cards: " + cards.size());
             }
@@ -115,15 +107,14 @@ public class CardsListActivity extends AppCompatActivity {
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 Toast.makeText(CardsListActivity.this,
-                        "הקריאה נכשלה: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                        "Read failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
             }
         };
 
-        // TODO 7: הירשמו עם listener לשינויים בצומת ref
         ref.addValueEventListener(listener);
 
-        // שלב 5: לחיצה רגילה (פתיחת כרטיס) — נוסיף כאן
 
+        // DELETE CARD PROMPT ON HOLD
         lvCards.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
@@ -157,6 +148,7 @@ public class CardsListActivity extends AppCompatActivity {
     }
 
 
+    // TOOLBAR SETUP ----------
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -181,10 +173,11 @@ public class CardsListActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+
+    // Remove listener to stop data updates --------------------
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // TODO 8: אם ref ו-listener לא null, בטלו את ההרשמה של listener
         if (ref != null && listener != null) {
             ref.removeEventListener(listener);
         }
