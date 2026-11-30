@@ -21,11 +21,6 @@ public class ThirdActivity extends AppCompatActivity {
     TextView tvCardPhone;
     TextView tvCardWebsite;
 
-    Button btnCall;
-    Button btnOpenWebsite;
-    Button btnShare;
-    Button btnBack;
-
     Toolbar toolbar;
 
     private String key, name, job, phone, site;
@@ -44,11 +39,6 @@ public class ThirdActivity extends AppCompatActivity {
         tvCardPhone = findViewById(R.id.tvCardPhone);
         tvCardWebsite = findViewById(R.id.tvCardWebsite);
 
-        btnCall = findViewById(R.id.btnCall);
-        btnOpenWebsite = findViewById(R.id.btnOpenWebsite);
-        btnShare = findViewById(R.id.btnShare);
-        btnBack = findViewById(R.id.btnBack);
-
         Intent intent = getIntent();
         if (intent != null) {
             key = intent.getStringExtra("KEY");
@@ -63,10 +53,6 @@ public class ThirdActivity extends AppCompatActivity {
             tvCardWebsite.setText(site);
         }
 
-        btnCall.setOnClickListener(v -> makePhoneCall());
-        btnOpenWebsite.setOnClickListener(v -> openWebsite());
-        btnShare.setOnClickListener(v -> shareCard());
-        btnBack.setOnClickListener(v -> finish());
     }
 
 
