@@ -55,7 +55,7 @@ public class MainActivity extends AppCompatActivity {
     public  static final String CHANNEL_ID   = "cards_channel";
     private static final int    PERM_REQUEST = 1001;
 
-    private double notifDelay = 3; // Seconds
+    private double notifDelay = 10; // Seconds
 
 
     @SuppressLint("SetTextI18n")
@@ -172,6 +172,7 @@ public class MainActivity extends AppCompatActivity {
             newCardRef.setValue(card)   // Write the new card object to the newly created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card saved successfully", Toast.LENGTH_SHORT).show();
+                        notifyCardSaved(card);
                         scheduleCardReminder(card);
                         clearForm();
                         openCard(card);
@@ -185,6 +186,7 @@ public class MainActivity extends AppCompatActivity {
             ref.child(editKey).setValue(card)   // Write the updated card object to the existing created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card updated", Toast.LENGTH_SHORT).show();
+                        notifyCardSaved(card);
                         scheduleCardReminder(card);
                         openCard(card); // Open ThirdActivity with the new values
                         finish();       // Close edit mode so Back goes to the list
@@ -268,7 +270,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /*
+
     private void notifyCardSaved(Card c) {
 
         // Generate a unique ID for this card (falls back to current time if key is null)
@@ -298,7 +300,7 @@ public class MainActivity extends AppCompatActivity {
                 new NotificationCompat.Builder(this, CHANNEL_ID)
                         .setSmallIcon(android.R.drawable.ic_dialog_info)
                         .setContentTitle("Card saved successfully")
-                        .setContentText(c.getName() + "'s card")
+                        .setContentText(c.getName() + "'s Card")
                         .setContentIntent(pi)
                         .setAutoCancel(true);
 
@@ -312,6 +314,6 @@ public class MainActivity extends AppCompatActivity {
         // Pass uniqueId here so Android displays a separate notification instead of replacing the old one
         NotificationManagerCompat.from(this).notify(uniqueId, builder.build());
     }
-    */
+
 
 }

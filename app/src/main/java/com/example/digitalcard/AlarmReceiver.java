@@ -21,7 +21,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         String phone = intent.getStringExtra("PHONE");
         String website = intent.getStringExtra("WEBSITE");
 
-        int uniqueId = (key != null) ? key.hashCode() : (int) System.currentTimeMillis();
+        // Use a distinct ID so it doesn't overwrite the "Card saved" notification
+        int uniqueId = (key != null) ? (key + "_reminder").hashCode() : (int) System.currentTimeMillis();
 
         // Intent to open ThirdActivity when notification is tapped
         Intent openIntent = new Intent(context, ThirdActivity.class);
@@ -41,7 +42,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Added " + name + "'s Card")
+                .setContentTitle("Reminder: Added " + name + "'s Card")
                 .setContentText(name + "'s Card | " + job)
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true);
