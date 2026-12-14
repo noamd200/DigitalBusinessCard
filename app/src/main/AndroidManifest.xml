@@ -30,6 +30,12 @@
             android:name=".CardsListActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <receiver
+            android:name=".AlarmReceiver"
+            android:exported="false" />
+
     </application>
+
 
 </manifest>

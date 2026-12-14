@@ -1,6 +1,7 @@
 package com.example.digitalcard;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -35,6 +36,8 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
+import android.app.AlarmManager;
+
 public class MainActivity extends AppCompatActivity {
 
     EditText etFullName;
@@ -51,6 +54,8 @@ public class MainActivity extends AppCompatActivity {
 
     public  static final String CHANNEL_ID   = "cards_channel";
     private static final int    PERM_REQUEST = 1001;
+
+    private double notifDelay = 3; // Seconds
 
 
     @SuppressLint("SetTextI18n")
@@ -167,7 +172,7 @@ public class MainActivity extends AppCompatActivity {
             newCardRef.setValue(card)   // Write the new card object to the newly created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card saved successfully", Toast.LENGTH_SHORT).show();
-                        notifyCardSaved(card);
+                        scheduleCardReminder(card);
                         clearForm();
                         openCard(card);
                     })
@@ -180,7 +185,7 @@ public class MainActivity extends AppCompatActivity {
             ref.child(editKey).setValue(card)   // Write the updated card object to the existing created node
                     .addOnSuccessListener(unused -> {
                         Toast.makeText(MainActivity.this, "Card updated", Toast.LENGTH_SHORT).show();
-                        notifyCardSaved(card);
+                        scheduleCardReminder(card);
                         openCard(card); // Open ThirdActivity with the new values
                         finish();       // Close edit mode so Back goes to the list
                     })
@@ -228,6 +233,42 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void scheduleCardReminder(Card c) {
+        int uniqueId = (c.getKey() != null) ? c.getKey().hashCode() : (int) System.currentTimeMillis();
+
+        // Create intent pointing to the BroadcastReceiver
+        Intent intent = new Intent(this, AlarmReceiver.class);
+        intent.putExtra("KEY", c.getKey());
+        intent.putExtra("NAME", c.getName());
+        intent.putExtra("PROF", c.getJob());
+        intent.putExtra("PHONE", c.getPhone());
+        intent.putExtra("WEBSITE", c.getSite());
+
+        // Note: Use getBroadcast() instead of getActivity()
+        PendingIntent alarmIntent = PendingIntent.getBroadcast(
+                this,
+                uniqueId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+
+        // Set trigger time
+        long delayMillis = (long) (notifDelay * 1000L);
+        long triggerAtMillis = System.currentTimeMillis() + delayMillis;
+
+        if (alarmManager != null) {
+            // Fires even in Doze mode without requiring special exact-alarm permissions
+            alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    alarmIntent
+            );
+        }
+    }
+
+    /*
     private void notifyCardSaved(Card c) {
 
         // Generate a unique ID for this card (falls back to current time if key is null)
@@ -271,4 +312,6 @@ public class MainActivity extends AppCompatActivity {
         // Pass uniqueId here so Android displays a separate notification instead of replacing the old one
         NotificationManagerCompat.from(this).notify(uniqueId, builder.build());
     }
+    */
+
 }
